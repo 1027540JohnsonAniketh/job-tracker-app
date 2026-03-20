@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "job-tracker",
+      "runtimeExecutable": "/Users/johnsonanikethnagamallah/Documents/Github/job-tracker-app/.venv/bin/python3",
+      "runtimeArgs": ["app.py"],
+      "port": 8888
+    }
+  ]
+}

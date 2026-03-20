@@ -1,0 +1,22 @@
+# Core web server
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+
+# Resume parsing
+PyMuPDF>=1.23.0       # PDF parsing (fitz)
+python-docx>=1.1.0    # DOCX parsing
+
+# Excel generation
+openpyxl>=3.1.2
+
+# PDF report generation
+reportlab>=4.1.0
+
+# HTTP requests (for LinkedIn/Dice API)
+requests>=2.31.0
+
+# Cookie decryption (auto-extract LinkedIn cookies from local browser)
+cryptography>=41.0.0
+pywin32>=306; platform_system=="Windows"
+keyring>=24.0.0

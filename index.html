@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Job Tracker — Remote SWE Jobs</title>
+<style>
+  :root {
+    --bg: #0d1b2a; --surface: #1e2d3d; --surface2: #243447;
+    --accent: #0077b5; --accent2: #00a0dc; --green: #1db954;
+    --red: #e53935; --gold: #ffd700; --text: #e8edf2;
+    --text2: #8fa3b8; --border: #2d4156; --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+         min-height: 100vh; }
+
+  /* ── Layout ── */
+  .container { max-width: 980px; margin: 0 auto; padding: 32px 20px; }
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -1px;
+                background: linear-gradient(135deg, #0077b5, #00c6ff);
+                -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header p { color: var(--text2); margin-top: 8px; font-size: 1.05rem; }
+
+  /* ── Cards ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+          padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow); }
+  .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;
+                display: flex; align-items: center; gap: 8px; color: #c8daea; }
+  .card-title .icon { font-size: 1.3rem; }
+
+  /* ── Form elements ── */
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 0.88rem; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  input[type=text], input[type=url], input[type=number], select {
+    width: 100%; padding: 11px 14px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    font-size: 0.95rem; outline: none; transition: border 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .source-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+  .source-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--border);
+                 border-radius: 8px; background: var(--surface2); font-size: 0.82rem; color: var(--text); cursor: pointer; }
+  .source-chip input { width: 14px; height: 14px; }
+  .provider-note { font-size: 0.78rem; color: var(--text2); margin-top: 6px; }
+
+  /* ── File upload ── */
+  .upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 32px 20px;
+                 text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(0,119,181,0.06); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .upload-zone p { color: var(--text2); font-size: 0.9rem; }
+  .upload-zone .file-name { color: var(--green); font-weight: 600; margin-top: 8px; font-size: 0.95rem; }
+
+  /* ── LinkedIn auth helper ── */
+  .auth-box { background: rgba(0,119,181,0.08); border: 1px solid rgba(0,119,181,0.3);
+              border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+  .auth-box h4 { color: var(--accent2); margin-bottom: 10px; font-size: 0.95rem; }
+  .auth-steps { list-style: none; }
+  .auth-steps li { font-size: 0.85rem; color: var(--text2); padding: 4px 0;
+                   display: flex; align-items: flex-start; gap: 8px; }
+  .auth-steps li::before { content: "→"; color: var(--accent); flex-shrink: 0; }
+  .copy-btn { background: var(--accent); border: none; color: white; padding: 5px 12px;
+              border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin-left: 8px;
+              vertical-align: middle; }
+  .copy-btn:hover { background: var(--accent2); }
+  details summary { cursor: pointer; color: var(--accent2); font-size: 0.88rem;
+                    font-weight: 600; padding: 4px 0; }
+  details summary:hover { color: white; }
+
+  /* ── Button ── */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px;
+         background: linear-gradient(135deg, #0077b5, #0099d6);
+         border: none; border-radius: 9px; color: white; font-size: 1rem;
+         font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,119,181,0.4); }
+  .btn:disabled { background: #2d4156; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-green { background: linear-gradient(135deg, #1db954, #17a348); }
+  .btn-green:hover { box-shadow: 0 6px 20px rgba(29,185,84,0.4); }
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* ── Progress section ── */
+  #progress-section { display: none; }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 10px;
+                       overflow: hidden; margin: 16px 0; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #0077b5, #00c6ff);
+                  border-radius: 99px; transition: width 0.5s ease; width: 0%; }
+  .progress-label { font-size: 0.9rem; color: var(--text2); text-align: right; margin-top: -12px; }
+  .status-pill {
+    margin: 10px 0 12px;
+    display: inline-block;
+    font-size: 0.82rem;
+    color: #c8daea;
+    background: rgba(0,119,181,0.16);
+    border: 1px solid rgba(0,119,181,0.32);
+    border-radius: 999px;
+    padding: 6px 11px;
+  }
+  .status-sub {
+    margin: -2px 0 10px;
+    color: var(--text2);
+    font-size: 0.82rem;
+  }
+  .pagination {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    color: var(--text2);
+    font-size: 0.84rem;
+  }
+  .pagination .btn {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+  .pagination select {
+    width: auto;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .log-box { background: #0a1520; border: 1px solid var(--border); border-radius: 8px;
+             padding: 14px; max-height: 220px; overflow-y: auto; font-family: monospace;
+             font-size: 0.82rem; line-height: 1.6; }
+  .log-box .log-line { padding: 1px 0; }
+  .log-box .log-line:last-child { color: var(--accent2); }
+
+  /* ── Results section ── */
+  #results-section { display: none; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface2); border-radius: 10px; padding: 16px;
+               text-align: center; border: 1px solid var(--border); }
+  .stat-card .num { font-size: 2rem; font-weight: 800; line-height: 1; }
+  .stat-card .lbl { font-size: 0.75rem; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card.li .num { color: #0077b5; }
+  .stat-card.di .num { color: #e3262f; }
+  .stat-card.five .num { color: var(--green); }
+  .stat-card.spon .num { color: #ffd700; }
+
+  /* ── Jobs table ── */
+  .table-wrap { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  thead th { background: var(--surface2); padding: 10px 12px; text-align: left;
+             font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
+             color: var(--text2); border-bottom: 2px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(0,119,181,0.06); }
+  tbody td { padding: 10px 12px; vertical-align: middle; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 5px;
+           font-size: 0.75rem; font-weight: 700; }
+  .badge-li { background: #0077b5; color: white; }
+  .badge-dice { background: #e3262f; color: white; }
+  .badge-remotive { background: #5e35b1; color: white; }
+  .badge-arbeit { background: #00897b; color: white; }
+  .badge-generic { background: #455a64; color: white; }
+  .badge-yes { background: #1db954; color: white; }
+  .badge-no  { background: #e53935; color: white; }
+  .badge-ns  { background: #546e7a; color: white; }
+  .apply-link { color: var(--accent2); text-decoration: none; font-weight: 600; }
+  .apply-link:hover { text-decoration: underline; }
+  .stars { white-space: nowrap; }
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .filter-bar select, .filter-bar input { width: auto; padding: 7px 12px; font-size: 0.85rem; }
+  .filter-bar input { flex: 1; min-width: 160px; }
+  .badge-sal { background: rgba(0,119,181,0.2); color: var(--accent2);
+               border: 1px solid rgba(0,119,181,0.3); }
+
+  /* ── Alert / tip ── */
+  .tip { background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.2);
+         border-radius: 8px; padding: 12px 16px; font-size: 0.85rem; color: #ffd54f; }
+  .err { background: rgba(229,57,53,0.08); border: 1px solid rgba(229,57,53,0.3);
+         border-radius: 8px; padding: 12px 16px; font-size: 0.85rem; color: #ef9a9a; }
+
+  .hidden { display: none !important; }
+  @media (max-width: 600px) { .row2, .row3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🚀 Remote SWE Job Tracker</h1>
+    <p>Upload your resume · use public job APIs · optionally use LinkedIn in personal mode</p>
+  </div>
+
+  <!-- Step 1: Upload & Config -->
+  <div class="card" id="setup-card">
+    <div class="card-title"><span class="icon">📋</span> Step 1 — Your Profile</div>
+
+    <div class="row2">
+      <!-- Resume upload -->
+      <div>
+        <div class="form-group">
+          <label>Resume (PDF or DOCX) <span style="color:#e53935">*</span></label>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="resume-file" accept=".pdf,.docx,.doc,.txt" onchange="handleFile(this)">
+            <div class="upload-icon">📄</div>
+            <p>Drag & drop or click to upload</p>
+            <p style="font-size:0.78rem;margin-top:4px">Supports PDF, DOCX, TXT</p>
+            <div class="file-name" id="file-name-display" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LinkedIn URL -->
+      <div>
+        <div class="form-group">
+          <label>Your LinkedIn Profile URL (optional)</label>
+          <input type="url" id="linkedin-url" placeholder="https://linkedin.com/in/yourname">
+        </div>
+        <div class="form-group">
+          <label>Job Search Keywords</label>
+          <input type="text" id="keywords" value="Senior Software Engineer" placeholder="e.g. Senior Software Engineer">
+        </div>
+        <div class="form-group">
+          <label>Target Location</label>
+          <input type="text" id="target-location" value="United States" placeholder="e.g. United States, California, New York, India, Remote">
+        </div>
+        <div class="form-group">
+          <label>Email Results (optional)</label>
+          <input type="text" id="email-to" placeholder="you@example.com">
+          <div class="provider-note">If SMTP is configured, we’ll email your Excel report automatically.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>App Mode</label>
+        <select id="app-mode" onchange="updateModeUI()">
+          <option value="public">Public Mode (for web/iOS users)</option>
+          <option value="personal">Personal Mode (enables LinkedIn scraping)</option>
+        </select>
+        <div class="provider-note">Public mode avoids manual LinkedIn cookie/token input and is suitable for hosted apps.</div>
+      </div>
+      <div class="form-group">
+        <label>Data Sources</label>
+        <div class="source-picker">
+          <label class="source-chip"><input type="checkbox" id="src-dice" checked> Dice</label>
+          <label class="source-chip"><input type="checkbox" id="src-remotive" checked> Remotive</label>
+          <label class="source-chip"><input type="checkbox" id="src-arbeitnow" checked> Arbeitnow</label>
+        </div>
+      </div>
+    </div>
+
+    <div id="linkedin-auth-section">
+      <!-- LinkedIn auth instructions -->
+      <div class="card-title" style="margin-top:8px"><span class="icon">🔐</span> Step 2 — LinkedIn Authentication (Personal Mode)</div>
+      <div class="auth-box">
+        <h4>🤖 Auto-detection runs on page load — fields fill automatically if you're logged in to LinkedIn in Chrome or Firefox. Only use the manual steps below if auto-detection fails.</h4>
+        <details style="margin-top:8px"><summary style="color:var(--accent2);font-size:0.85rem;cursor:pointer">▶ Manual fallback: How to get your LinkedIn session token</summary>
+        <ol class="auth-steps" style="margin-top:8px">
+          <li>Open <strong>LinkedIn.com</strong> in your browser and make sure you're logged in</li>
+          <li>Open <strong>DevTools</strong> → Console (press F12 or ⌘⌥J on Mac)</li>
+          <li>Paste this into the console and press Enter:
+            <code style="background:#0a1520;padding:4px 8px;border-radius:4px;font-size:0.8rem;display:inline-block;margin-top:4px">
+              document.cookie.split(';').find(c=>c.includes('JSESSIONID'))?.split('=').slice(1).join('=')
+            </code>
+            <button class="copy-btn" onclick="copyConsoleCode()">Copy</button>
+          </li>
+          <li>The output looks like <code>ajax:1234567890123456789</code> — paste it below as CSRF Token</li>
+          <li>For the <strong>li_at cookie</strong>: In DevTools → Application → Cookies → linkedin.com → copy value of <code>li_at</code></li>
+        </ol>
+        </details>
+      </div>
+
+      <div id="saved-creds-banner" class="tip" style="display:none;margin-bottom:12px">
+        ✅ <strong>Credentials auto-loaded from last session.</strong>
+        <button onclick="clearSavedCreds()" style="margin-left:12px;background:none;border:1px solid #ffd54f;color:#ffd54f;border-radius:5px;padding:2px 10px;cursor:pointer;font-size:0.8rem">Clear saved</button>
+      </div>
+
+      <div class="row2">
+        <div class="form-group">
+          <label>CSRF Token <small style="color:var(--text2)">(from console: JSESSIONID value)</small></label>
+          <input type="text" id="csrf-token" placeholder="ajax:1234567890123456789">
+        </div>
+        <div class="form-group">
+          <label>li_at Cookie <small style="color:var(--text2)">(from DevTools → Cookies)</small></label>
+          <input type="text" id="li-at" placeholder="AQE...">
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;margin-bottom:16px">
+        <button class="btn" type="button" style="padding:10px 18px;font-size:0.9rem" onclick="reloadLinkedInCreds(true)">
+          ♻️ Reload LinkedIn Session
+        </button>
+      </div>
+    </div>
+
+    <details style="margin-bottom:16px">
+      <summary>⚙️ Advanced Options</summary>
+      <div class="row3" style="margin-top:12px">
+        <div class="form-group" id="li-pages-group">
+          <label>LinkedIn pages to scrape</label>
+          <input type="number" id="li-pages" value="8" min="1" max="20">
+        </div>
+        <div class="form-group">
+          <label>Dice pages to scrape</label>
+          <input type="number" id="dice-pages" value="3" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label>Seniority filter</label>
+          <select id="seniority">
+            <option value="Senior Software Engineer">Senior SWE</option>
+            <option value="Staff Software Engineer">Staff SWE</option>
+            <option value="Principal Software Engineer">Principal SWE</option>
+            <option value="Software Engineer">Any SWE</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="form-group">
+          <label>Remotive scan depth</label>
+          <input type="number" id="remotive-pages" value="2" min="1" max="5">
+        </div>
+        <div class="form-group">
+          <label>Arbeitnow pages</label>
+          <input type="number" id="arbeitnow-pages" value="2" min="1" max="10">
+        </div>
+      </div>
+    </details>
+
+    <div class="tip" style="margin-bottom:16px">
+      💡 <strong>Privacy:</strong> In personal mode, your LinkedIn credentials are saved in browser localStorage for convenience and are never sent anywhere except linkedin.com. Use "Clear saved" above to remove them at any time.
+    </div>
+
+    <button class="btn" id="start-btn" onclick="startSearch()">
+      🔍 Find My Jobs
+    </button>
+  </div>
+
+  <!-- Progress section -->
+  <div class="card" id="progress-section">
+    <div class="card-title"><span class="icon">⚙️</span> Processing...</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0%</div>
+    <div class="status-pill" id="live-status">Current step: Starting…</div>
+    <div class="status-sub" id="live-status-detail">Preparing search…</div>
+    <div class="log-box" id="log-box"></div>
+  </div>
+
+  <!-- Results section -->
+  <div class="card" id="results-section">
+    <div class="card-title"><span class="icon">✅</span> Jobs Found!</div>
+
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" id="download-excel-btn" onclick="downloadFile('excel')">
+        📊 Download Excel Tracker
+      </button>
+      <button class="btn" id="download-pdf-btn" onclick="downloadFile('pdf')">
+        📄 Download PDF Report
+      </button>
+      <button class="btn" style="background:#243447" onclick="resetApp()">
+        🔄 New Search
+      </button>
+    </div>
+    <div id="email-status-box" class="tip hidden" style="margin-top:12px"></div>
+
+    <div style="margin-top:24px">
+      <div class="card-title" style="margin-bottom:8px"><span class="icon">📋</span> Job Results Preview</div>
+      <div class="filter-bar">
+        <input type="text" id="search-filter" placeholder="🔍 Search company, role..." oninput="filterTable()">
+        <select id="source-filter" onchange="filterTable()">
+          <option value="">All Sources</option>
+        </select>
+        <select id="location-filter" onchange="filterTable()">
+          <option value="">All Locations</option>
+        </select>
+        <select id="star-filter" onchange="filterTable()">
+          <option value="">All Ratings</option>
+          <option value="5">⭐⭐⭐⭐⭐ Only</option>
+          <option value="4">⭐⭐⭐⭐+</option>
+        </select>
+        <select id="sponsor-filter" onchange="filterTable()">
+          <option value="">All Sponsorship</option>
+          <option value="Yes">Sponsors ✅</option>
+          <option value="Not Specified">Not Specified</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="jobs-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th>Source</th>
+              <th>Salary</th>
+              <th>Match</th>
+              <th>Sponsor</th>
+              <th>Posted</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination-row">
+        <button class="btn" id="page-prev-btn" type="button" onclick="changePage(-1)">◀ Prev</button>
+        <span id="page-indicator">Page 1 of 1</span>
+        <button class="btn" id="page-next-btn" type="button" onclick="changePage(1)">Next ▶</button>
+        <span>Rows/page</span>
+        <select id="page-size" onchange="applyFilters(true)">
+          <option value="25">25</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+        </select>
+        <span id="page-total">0 results</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let sessionId = null;
+let allJobs   = [];
+let filteredJobs = [];
+let currentPage = 1;
+let pollTimer = null;
+let isReloadingCreds = false;
+let lastStatusPayload = null;
+let emailDeliveryEnabled = null;
+
+// ── Full form persistence ──────────────────────────────────────────────────────
+const STORE_KEY = 'jt_form_state';
+
+// All fields to persist: [elementId, type]
+// type: 'text' for inputs, 'select' for <select>, 'number' for number inputs, 'checkbox' for booleans
+const FIELDS = [
+  ['app-mode',     'select'],
+  ['src-dice',     'checkbox'],
+  ['src-remotive', 'checkbox'],
+  ['src-arbeitnow','checkbox'],
+  ['csrf-token',   'text'],
+  ['li-at',        'text'],
+  ['linkedin-url', 'text'],
+  ['keywords',     'text'],
+  ['target-location', 'text'],
+  ['email-to',     'text'],
+  ['li-pages',     'number'],
+  ['dice-pages',   'number'],
+  ['remotive-pages','number'],
+  ['arbeitnow-pages','number'],
+  ['seniority',    'select'],
+];
+
+function loadSavedState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!saved) return;
+    let anyLoaded = false;
+    FIELDS.forEach(([id, type]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (saved[id] !== undefined && saved[id] !== '') {
+        if (type === 'checkbox') {
+          el.checked = Boolean(saved[id]);
+        } else {
+          el.value = saved[id];
+        }
+        anyLoaded = true;
+      }
+    });
+    if (anyLoaded) {
+      document.getElementById('saved-creds-banner').style.display = 'block';
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  const state = {};
+  FIELDS.forEach(([id, type]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (type === 'checkbox') {
+      state[id] = Boolean(el.checked);
+    } else {
+      state[id] = el.value.trim();
+    }
+  });
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+function clearSavedCreds() {
+  localStorage.removeItem(STORE_KEY);
+  document.getElementById('app-mode').value      = 'public';
+  document.getElementById('src-dice').checked    = true;
+  document.getElementById('src-remotive').checked = true;
+  document.getElementById('src-arbeitnow').checked = true;
+  document.getElementById('csrf-token').value   = '';
+  document.getElementById('li-at').value        = '';
+  document.getElementById('linkedin-url').value = '';
+  document.getElementById('keywords').value     = 'Senior Software Engineer';
+  document.getElementById('target-location').value = 'United States';
+  document.getElementById('email-to').value     = '';
+  document.getElementById('li-pages').value     = '8';
+  document.getElementById('dice-pages').value   = '3';
+  document.getElementById('remotive-pages').value = '2';
+  document.getElementById('arbeitnow-pages').value = '2';
+  document.getElementById('seniority').value    = 'Senior Software Engineer';
+  document.getElementById('saved-creds-banner').style.display = 'none';
+  updateModeUI();
+}
+
+function isPersonalMode() {
+  return document.getElementById('app-mode').value === 'personal';
+}
+
+function updateModeUI() {
+  const personal = isPersonalMode();
+  const section = document.getElementById('linkedin-auth-section');
+  const liPages = document.getElementById('li-pages-group');
+  section.style.display = personal ? 'block' : 'none';
+  liPages.style.display = personal ? 'block' : 'none';
+  if (!personal) {
+    document.getElementById('saved-creds-banner').style.display = 'none';
+  }
+}
+
+const STATUS_LABELS = {
+  parsing: 'Parsing resume',
+  fetching: 'Fetching jobs',
+  fetching_linkedin: 'Fetching LinkedIn jobs',
+  fetching_dice: 'Fetching Dice jobs',
+  fetching_remotive: 'Fetching Remotive jobs',
+  fetching_arbeitnow: 'Fetching Arbeitnow jobs',
+  scoring: 'Scoring and filtering jobs',
+  generating: 'Generating reports',
+  generating_excel: 'Generating Excel report',
+  generating_pdf: 'Generating PDF report',
+  sending_email: 'Sending Excel by email',
+  done: 'Completed',
+  error: 'Error',
+};
+
+function setLiveStatus(status, detail = '') {
+  const el = document.getElementById('live-status');
+  const detailEl = document.getElementById('live-status-detail');
+  if (!el) return;
+  const label = STATUS_LABELS[status] || (status ? status.replaceAll('_', ' ') : 'Starting');
+  el.textContent = `Current step: ${label}`;
+  if (detailEl) {
+    detailEl.textContent = detail || '';
+  }
+}
+
+function isValidEmail(value) {
+  const v = (value || '').trim();
+  if (!v) return true;
+  return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(v);
+}
+
+function renderEmailStatus(statusData) {
+  const box = document.getElementById('email-status-box');
+  if (!box) return;
+
+  const to = (statusData?.email_to || '').trim();
+  const state = statusData?.email_status || 'not_requested';
+  const err = statusData?.email_error || '';
+
+  if (!to || state === 'not_requested') {
+    box.className = 'tip hidden';
+    box.textContent = '';
+    return;
+  }
+
+  if (state === 'sent') {
+    box.className = 'tip';
+    box.innerHTML = `📧 Excel report emailed to <strong>${escapeHtml(to)}</strong>.`;
+    return;
+  }
+
+  if (state === 'pending') {
+    box.className = 'tip';
+    box.innerHTML = `📧 Email delivery requested for <strong>${escapeHtml(to)}</strong>.`;
+    return;
+  }
+
+  if (state === 'not_configured') {
+    box.className = 'tip';
+    box.innerHTML = `ℹ️ Email was requested for <strong>${escapeHtml(to)}</strong>, but SMTP is not configured on this server yet.`;
+    return;
+  }
+
+  box.className = 'err';
+  box.innerHTML = `⚠️ Could not send email to <strong>${escapeHtml(to)}</strong>${err ? `: ${escapeHtml(err)}` : '.'}`;
+}
+
+async function loadProviderMeta() {
+  try {
+    const resp = await fetch('/api/providers');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    emailDeliveryEnabled = Boolean(data.email_delivery_enabled);
+    const emailInput = document.getElementById('email-to');
+    if (!emailInput) return;
+    if (!emailDeliveryEnabled) {
+      emailInput.placeholder = 'Email disabled: configure SMTP on server';
+      emailInput.title = 'Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM to enable email delivery.';
+    } else {
+      emailInput.placeholder = 'you@example.com';
+      emailInput.title = '';
+    }
+  } catch (_) {}
+}
+
+// ── Auto-detect from local browser, then fall back to localStorage ────────────
+async function reloadLinkedInCreds(showHint = false) {
+  if (isReloadingCreds) return false;
+  isReloadingCreds = true;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    const resp = await fetch('/api/linkedin-cookies', { signal: controller.signal });
+    clearTimeout(timer);
+
+    const data = await resp.json();
+
+    if (resp.status === 408) {
+      // Keychain dialog shown — user needs to click Allow, then reload
+      if (showHint) {
+        showAutoDetectHint('⚠️ macOS asked for Keychain access — click <strong>"Always Allow"</strong> in the dialog, then try the reload button again.');
+      }
+      return false;
+    }
+    if (!resp.ok || (!data.csrf && !data.li_at)) {
+      if (showHint) {
+        showAutoDetectHint('⚠️ Could not auto-detect LinkedIn cookies. Make sure you are logged in to LinkedIn in Chrome, Brave, Chromium, or Firefox.');
+      }
+      return false;
+    }
+
+    if (data.csrf)  document.getElementById('csrf-token').value = data.csrf;
+    if (data.li_at) document.getElementById('li-at').value      = data.li_at;
+    const banner = document.getElementById('saved-creds-banner');
+    banner.innerHTML = `🤖 <strong>Credentials auto-detected from your ${data.source || 'browser'}!</strong>
+      <button onclick="clearSavedCreds()" style="margin-left:12px;background:none;border:1px solid #ffd54f;color:#ffd54f;border-radius:5px;padding:2px 10px;cursor:pointer;font-size:0.8rem">Clear</button>`;
+    banner.style.display = 'block';
+    saveState();
+    return true;
+  } catch(e) {
+    if (showHint) {
+      showAutoDetectHint('⚠️ LinkedIn auto-detection failed. You can still paste the values manually if needed.');
+    }
+  } finally {
+    isReloadingCreds = false;
+  }
+  return false;
+}
+
+function showAutoDetectHint(msg) {
+  const banner = document.getElementById('saved-creds-banner');
+  banner.innerHTML = msg;
+  banner.style.display = 'block';
+}
+
+// Auto-load every time the page opens, then wire live auto-save on all fields
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1) restore persisted form state first
+  loadSavedState();
+  updateModeUI();
+  setLiveStatus('parsing', 'Preparing search…');
+  document.getElementById('page-prev-btn').disabled = true;
+  document.getElementById('page-next-btn').disabled = true;
+  await loadProviderMeta();
+  // 2) in personal mode, try live auto-detection from local browser
+  if (isPersonalMode()) await reloadLinkedInCreds(false);
+  // 3) wire live auto-save on every field change
+  FIELDS.forEach(([id, type]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', () => {
+      if (id === 'app-mode') updateModeUI();
+      saveState();
+    });
+    if (type !== 'checkbox') {
+      el.addEventListener('input', saveState);
+    }
+  });
+});
+
+// ── File handling ─────────────────────────────────────────────────────────────
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const display = document.getElementById('file-name-display');
+  display.textContent = '✅ ' + file.name;
+  display.style.display = 'block';
+  document.getElementById('upload-zone').style.borderColor = 'var(--green)';
+}
+
+// Drag-and-drop
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('resume-file').files = e.dataTransfer.files;
+    handleFile(document.getElementById('resume-file'));
+  }
+});
+
+function copyConsoleCode() {
+  navigator.clipboard.writeText(
+    "document.cookie.split(';').find(c=>c.includes('JSESSIONID'))?.split('=').slice(1).join('=')"
+  );
+  event.target.textContent = 'Copied!';
+  setTimeout(() => event.target.textContent = 'Copy', 1500);
+}
+
+// ── Start search ──────────────────────────────────────────────────────────────
+async function startSearch() {
+  const resumeFile = document.getElementById('resume-file').files[0];
+  if (!resumeFile) {
+    alert('Please upload your resume first!');
+    return;
+  }
+  const emailTo = document.getElementById('email-to').value.trim();
+  if (!isValidEmail(emailTo)) {
+    alert('Please enter a valid email address (or leave it blank).');
+    return;
+  }
+  if (emailTo && emailDeliveryEnabled === false) {
+    alert('Email delivery is not enabled on this server yet (SMTP not configured). Search will continue without email.');
+  }
+  const usePersonal = isPersonalMode();
+  const includeDice = document.getElementById('src-dice').checked;
+  const includeRemotive = document.getElementById('src-remotive').checked;
+  const includeArbeitnow = document.getElementById('src-arbeitnow').checked;
+  if (!includeDice && !includeRemotive && !includeArbeitnow && !usePersonal) {
+    alert('Please select at least one public data source.');
+    return;
+  }
+
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Starting...';
+
+  if (usePersonal) {
+    btn.textContent = '🔐 Refreshing LinkedIn session...';
+    await reloadLinkedInCreds(false);
+  }
+
+  saveState();  // persist all fields for next visit
+
+  const formData = new FormData();
+  formData.append('resume', resumeFile);
+  formData.append('public_mode', usePersonal ? 'false' : 'true');
+  formData.append('include_linkedin', usePersonal ? 'true' : 'false');
+  formData.append('include_dice', includeDice ? 'true' : 'false');
+  formData.append('include_remotive', includeRemotive ? 'true' : 'false');
+  formData.append('include_arbeitnow', includeArbeitnow ? 'true' : 'false');
+  formData.append('linkedin_url',  document.getElementById('linkedin-url').value);
+  formData.append('csrf_token',    usePersonal ? document.getElementById('csrf-token').value.trim() : '');
+  formData.append('li_at_cookie',  usePersonal ? document.getElementById('li-at').value.trim() : '');
+  formData.append('keywords',      document.getElementById('keywords').value.trim() || document.getElementById('seniority').value);
+  formData.append('target_location', document.getElementById('target-location').value.trim() || 'United States');
+  formData.append('email_to', (emailDeliveryEnabled === false) ? '' : emailTo);
+  formData.append('linkedin_pages', usePersonal ? document.getElementById('li-pages').value : '0');
+  formData.append('dice_pages',    document.getElementById('dice-pages').value);
+  formData.append('remotive_pages', document.getElementById('remotive-pages').value);
+  formData.append('arbeitnow_pages', document.getElementById('arbeitnow-pages').value);
+
+  try {
+    btn.textContent = '⏳ Starting...';
+    const endpoint = usePersonal ? '/api/start' : '/api/start-public';
+    const resp = await fetch(endpoint, { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (data.error) { showError(data.error); return; }
+    sessionId = data.session_id;
+    lastStatusPayload = null;
+
+    document.getElementById('setup-card').style.display = 'none';
+    document.getElementById('progress-section').style.display = 'block';
+    document.getElementById('email-status-box').className = 'tip hidden';
+    setLiveStatus('parsing', 'Starting pipeline…');
+    await pollStatus();
+    pollTimer = setInterval(pollStatus, 700);
+  } catch(e) {
+    showError(e.message);
+    btn.disabled = false;
+    btn.textContent = '🔍 Find My Jobs';
+  }
+}
+
+// ── Polling ───────────────────────────────────────────────────────────────────
+async function pollStatus() {
+  if (!sessionId) return;
+  try {
+    const resp = await fetch(`/api/status/${sessionId}`);
+    const data = await resp.json();
+    lastStatusPayload = data;
+
+    // Update progress bar
+    document.getElementById('progress-bar').style.width = data.progress + '%';
+    document.getElementById('progress-label').textContent = data.progress + '%';
+    const latestLog = (data.log && data.log.length) ? data.log[data.log.length - 1] : '';
+    setLiveStatus(data.status, data.status_message || latestLog);
+
+    // Update log
+    const logBox = document.getElementById('log-box');
+    logBox.innerHTML = data.log.map(l =>
+      `<div class="log-line">${escapeHtml(l)}</div>`
+    ).join('');
+    logBox.scrollTop = logBox.scrollHeight;
+
+    if (data.error && data.status === 'error') {
+      clearInterval(pollTimer);
+      showError(data.error);
+      return;
+    }
+
+    if (data.done) {
+      clearInterval(pollTimer);
+      await showResults();
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+// ── Show results ──────────────────────────────────────────────────────────────
+async function showResults() {
+  try {
+    const resp = await fetch(`/api/jobs/${sessionId}`);
+    const data = await resp.json();
+    allJobs = data.jobs || [];
+
+    document.getElementById('results-section').style.display = 'block';
+    document.getElementById('progress-section').querySelector('.card-title').innerHTML =
+      '<span class="icon">✅</span> Done! Scroll down to see your results.';
+
+    // Stats
+    const bySource = {};
+    allJobs.forEach(j => { bySource[j.source || 'Other'] = (bySource[j.source || 'Other'] || 0) + 1; });
+    const sourceCards = Object.entries(bySource)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([src, count]) => `<div class="stat-card"><div class="num">${count}</div><div class="lbl">${escapeHtml(src)}</div></div>`)
+      .join('');
+    const five  = allJobs.filter(j => (j.stars||'').length >= 5).length;
+    const spon  = allJobs.filter(j => j.sponsorship === 'Yes').length;
+    document.getElementById('stats-grid').innerHTML = `
+      <div class="stat-card"><div class="num">${allJobs.length}</div><div class="lbl">Total Jobs</div></div>
+      ${sourceCards}
+      <div class="stat-card five"><div class="num">${five}</div><div class="lbl">5-Star Match</div></div>
+      <div class="stat-card spon"><div class="num">${spon}</div><div class="lbl">Sponsors H1B</div></div>
+    `;
+
+    updateSourceFilterOptions();
+    updateLocationFilterOptions();
+    renderEmailStatus(lastStatusPayload);
+    applyFilters(true);
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+function updateSourceFilterOptions() {
+  const select = document.getElementById('source-filter');
+  const current = select.value;
+  const sources = [...new Set(allJobs.map(j => j.source).filter(Boolean))].sort();
+  select.innerHTML = `<option value="">All Sources</option>` +
+    sources.map(src => `<option value="${escapeHtml(src)}">${escapeHtml(src)}</option>`).join('');
+  if (sources.includes(current)) select.value = current;
+}
+
+function updateLocationFilterOptions() {
+  const select = document.getElementById('location-filter');
+  const current = select.value;
+  const locations = [...new Set(allJobs.map(j => (j.location || '').trim()).filter(Boolean))].sort();
+  select.innerHTML = `<option value="">All Locations</option>` +
+    locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join('');
+  if (locations.includes(current)) select.value = current;
+}
+
+// ── Table rendering ────────────────────────────────────────────────────────────
+function renderTable(jobs) {
+  const tbody = document.getElementById('jobs-tbody');
+  tbody.innerHTML = jobs.map((j, idx) => {
+    const rowIndex = (currentPage - 1) * getPageSize() + idx + 1;
+    const srcClass = j.source === 'LinkedIn'
+      ? 'badge-li'
+      : j.source === 'Dice'
+        ? 'badge-dice'
+        : j.source === 'Remotive'
+          ? 'badge-remotive'
+          : j.source === 'Arbeitnow'
+            ? 'badge-arbeit'
+            : 'badge-generic';
+    const srcBadge = `<span class="badge ${srcClass}">${escapeHtml(j.source || 'Other')}</span>`;
+    const sponBadge = j.sponsorship === 'Yes'
+      ? '<span class="badge badge-yes">Yes</span>'
+      : j.sponsorship === 'No'
+        ? '<span class="badge badge-no">No</span>'
+        : '<span class="badge badge-ns">N/S</span>';
+    const salBadge = j.salary && j.salary.includes('$')
+      ? `<span class="badge badge-sal">${escapeHtml(j.salary.substring(0,22))}</span>`
+      : '<span style="color:var(--text2);font-size:0.78rem">Not Listed</span>';
+    const url = j.url
+      || (j.source === 'LinkedIn'
+        ? `https://www.linkedin.com/jobs/view/${j.id}/`
+        : j.source === 'Dice'
+          ? `https://www.dice.com/job-detail/${j.id}`
+          : '#');
+    const stars = j.stars || '⭐⭐⭐';
+    const linkCell = url === '#'
+      ? '<span style="color:var(--text2);font-size:0.78rem">N/A</span>'
+      : `<a href="${url}" target="_blank" class="apply-link">Apply →</a>`;
+    const posted = (j.posted || '').trim() || 'N/A';
+    return `<tr>
+      <td style="color:var(--text2)">${rowIndex}</td>
+      <td><strong>${escapeHtml(j.company)}</strong></td>
+      <td>${escapeHtml(j.title)}</td>
+      <td>${escapeHtml(j.location || 'Remote')}</td>
+      <td>${srcBadge}</td>
+      <td>${salBadge}</td>
+      <td class="stars">${stars}</td>
+      <td>${sponBadge}</td>
+      <td>${escapeHtml(posted)}</td>
+      <td>${linkCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+function getPageSize() {
+  const raw = parseInt(document.getElementById('page-size').value, 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 50;
+}
+
+function updatePagination(totalItems) {
+  const size = getPageSize();
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+  document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+  document.getElementById('page-total').textContent = `${totalItems} result${totalItems === 1 ? '' : 's'}`;
+  document.getElementById('page-prev-btn').disabled = currentPage <= 1;
+  document.getElementById('page-next-btn').disabled = currentPage >= totalPages;
+}
+
+function renderCurrentPage() {
+  const size = getPageSize();
+  const start = (currentPage - 1) * size;
+  const pageRows = filteredJobs.slice(start, start + size);
+  renderTable(pageRows);
+  updatePagination(filteredJobs.length);
+}
+
+function applyFilters(resetPage = false) {
+  const q      = document.getElementById('search-filter').value.toLowerCase();
+  const src    = document.getElementById('source-filter').value;
+  const loc    = document.getElementById('location-filter').value;
+  const stars  = parseInt(document.getElementById('star-filter').value) || 0;
+  const spon   = document.getElementById('sponsor-filter').value;
+
+  filteredJobs = allJobs.filter(j => {
+    const company = (j.company || '').toLowerCase();
+    const title = (j.title || '').toLowerCase();
+    const location = (j.location || '').toLowerCase();
+    if (q && !company.includes(q) && !title.includes(q) && !location.includes(q)) return false;
+    if (src && j.source !== src) return false;
+    if (loc && (j.location || '') !== loc) return false;
+    if (stars === 5 && (j.stars||'').split('⭐').length - 1 < 5) return false;
+    if (stars === 4 && (j.stars||'').split('⭐').length - 1 < 4) return false;
+    if (spon && j.sponsorship !== spon) return false;
+    return true;
+  });
+  if (resetPage) currentPage = 1;
+  renderCurrentPage();
+}
+
+function filterTable() {
+  applyFilters(true);
+}
+
+function changePage(delta) {
+  currentPage += delta;
+  renderCurrentPage();
+}
+
+// ── Download ──────────────────────────────────────────────────────────────────
+function downloadFile(type) {
+  if (!sessionId) return;
+  window.location.href = `/api/download/${type}/${sessionId}`;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function resetApp() {
+  sessionId = null; allJobs = []; filteredJobs = []; currentPage = 1; lastStatusPayload = null;
+  if (pollTimer) clearInterval(pollTimer);
+  document.getElementById('setup-card').style.display = 'block';
+  document.getElementById('progress-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('start-btn').disabled = false;
+  document.getElementById('start-btn').textContent = '🔍 Find My Jobs';
+  document.getElementById('resume-file').value = '';
+  document.getElementById('file-name-display').style.display = 'none';
+  document.getElementById('upload-zone').style.borderColor = '';
+  document.getElementById('progress-bar').style.width = '0%';
+  document.getElementById('progress-label').textContent = '0%';
+  setLiveStatus('parsing', 'Preparing search…');
+  document.getElementById('log-box').innerHTML = '';
+  document.getElementById('email-status-box').className = 'tip hidden';
+  document.getElementById('email-status-box').textContent = '';
+  document.getElementById('jobs-tbody').innerHTML = '';
+  document.getElementById('page-indicator').textContent = 'Page 1 of 1';
+  document.getElementById('page-total').textContent = '0 results';
+  document.getElementById('page-prev-btn').disabled = true;
+  document.getElementById('page-next-btn').disabled = true;
+}
+
+function showError(msg) {
+  const prog = document.getElementById('progress-section');
+  prog.style.display = 'block';
+  setLiveStatus('error', String(msg || 'Unexpected error'));
+  prog.innerHTML += `<div class="err" style="margin-top:12px">❌ ${escapeHtml(msg)}</div>`;
+  document.getElementById('start-btn').disabled = false;
+  document.getElementById('start-btn').textContent = '🔍 Find My Jobs';
+  document.getElementById('setup-card').style.display = 'block';
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

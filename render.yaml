@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: job-tracker-app
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: ENABLE_LINKEDIN_PERSONAL
+        value: "false"
+      - key: DEFAULT_PUBLIC_MODE
+        value: "true"
+      # Optional email delivery setup
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "true"
